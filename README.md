@@ -3,7 +3,7 @@
 
 I trained a model on CMUdict to predict how a word is pronounced from its spelling, including which syllables to stress. I then used the model’s confidence to decide which pronunciations to accept and which to send for human review.
 
-For more context on how I built the model and chose the review cutoff, [read the half-page technical note](writeup.md).
+For more context on how I built the model and chose the review cutoff, [read the half-page technical note](technical_notes.md).
 
 ## Notebook order
 
