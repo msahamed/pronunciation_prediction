@@ -1,34 +1,24 @@
 # Predicting pronunciation and knowing when to defer
 
-I predict a word’s pronunciation, including stress, and use the model’s confidence to decide when to ask for human review.
 
-[Read the half-page technical note](writeup.md)
+I trained a model on CMUdict to predict how a word is pronounced from its spelling, including which syllables to stress. I then used the model’s confidence to decide which pronunciations to accept and which to send for human review.
 
-## Reading order
+For more context on how I built the model and chose the review cutoff, [read the half-page technical note](writeup.md).
+
+## Notebook order
+
+Follow the notebooks in numerical order, from **01 to 04**. Each notebook includes my saved results.
 
 | Notebook | Purpose |
 | --- | --- |
-| [01 · Data and baseline](01_data_and_baseline.ipynb) | Data processing + split + baseline (nearest neighbour). |
-| [02 · BiGRU](02_bigru.ipynb) | Train and evaluate the recurrent model with attention. |
-| [03 · BiGRU error analysis](03_bigru_error_analysis.ipynb) | Inspect validation mistakes and common vowel mix-ups. This step helped me decide for the transformed based model. |
-| [04 · Transformer](04_transformer.ipynb) | Train the final model, score predictions and set the review cutoff on validation words. |
-
-## Running the notebooks
-
-From the project folder, install the dependencies and open JupyterLab.
-
-```bash
-python3 -m pip install -r requirements.txt jupyterlab matplotlib
-python3 -m jupyter lab
-```
-
-Run the notebooks in order from the project folder. The original dictionary is in `data/cmudict.dict`. Notebook 01 writes the training, validation and test splits to `data/`. Skip section 4 of each model notebook to use the included weights. Running section 4 trains from scratch and saves a separate file with the prefix `run_`. Each training run has a 19-minute budget. The number of completed epochs and resulting scores depend on the hardware.
-
-The notebooks include saved results. To refresh the two coverage charts after saving notebooks 01, 02 and 04, run `python3 plot_coverage.py`. The last cell of 04 creates the confidence chart.
+| [01 · Data and baseline](01_data_and_baseline.ipynb) | Prepare and split CMUdict data and evaluate the nearest neighbour baseline. |
+| [02 · BiGRU](02_bigru.ipynb) | Train and evaluate the BiGRU model. |
+| [03 · BiGRU error analysis](03_bigru_error_analysis.ipynb) | Identify common pronunciation errors. |
+| [04 · Transformer](04_transformer.ipynb) | Train and evaluate the Transformer and set the human review cutoff. |
 
 ## Test results
 
-Each pair shows **word accuracy / phoneme error rate** on the words answered. I use greedy decoding for both neural models.
+Each pair shows **word accuracy / phoneme error rate** for the words the model answered. I used greedy decoding for both neural models.
 
 | Coverage | Baseline (nearest neighbour) | BiGRU | Transformer |
 | --- | --- | --- | --- |
@@ -36,6 +26,10 @@ Each pair shows **word accuracy / phoneme error rate** on the words answered. I 
 | 75% | 8.34% / 27.10% | 70.66% / 6.80% | 73.42% / 6.02% |
 | 50% | 10.53% / 23.34% | 83.04% / 3.79% | 84.79% / 3.34% |
 
-I use the median validation confidence as the cutoff for individual words. At the saved cutoff of 93.91 (rounded), the Transformer answered 50.20% of test words with 84.72% accuracy and 3.36% phoneme error rate. The score ranks predictions and is not a calibrated probability.
+## When I’d ask for human review
+
+I’d aim for **50% coverage** if reviewers can handle half the words. At 75% coverage, only one in four words needs review, but the Transformer’s accuracy drops from 84.79% to 73.42%.
+
+For individual words, I used the median validation confidence score (**93.91** out of 100, rounded) as the cutoff. With that fixed cutoff, the Transformer answered 50.20% of test words with 84.72% accuracy and a 3.36% phoneme error rate. The score ranks predictions and isn’t a calibrated probability.
 
 [Word accuracy](figures/coverage_accuracy.png) · [Phoneme error rate](figures/coverage_per.png) · [Confidence and review cutoff](figures/confidence_threshold.png)
