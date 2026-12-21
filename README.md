@@ -5,6 +5,16 @@ I trained a model on CMUdict to predict how a word is pronounced from its spelli
 
 For more context on how I built the model and chose the review cutoff, [read the half-page technical note](technical_notes.md).
 
+## Reproduce the results
+
+With [uv](https://docs.astral.sh/uv/) installed, run this command from the project folder.
+
+```bash
+uv run --with-requirements requirements.txt reproduce.py
+```
+
+This rebuilds the data splits and scores the baseline, BiGRU and Transformer using the saved model weights. It skips training.
+
 ## Notebook order
 
 Follow the notebooks in numerical order, from **01 to 04**. Each notebook includes my saved results.
